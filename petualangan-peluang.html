@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chronicles of Probability — Game Petualangan Peluang SMA</title>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #273549;
+      --border: #3b4d6b;
+      --gold: #fbbf24;
+      --gold-dark: #d97706;
+      --emerald: #10b981;
+      --crimson: #ef4444;
+      --sky: #38bdf8;
+      --purple: #a855f7;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 65%, #020617 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Typography & Math Formatting */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      vertical-align: middle;
+      text-align: center;
+      font-size: 0.9em;
+      margin: 0 3px;
+    }
+    .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 4px; line-height: 1.1; }
+    .frac .den { padding: 0 4px; line-height: 1.1; }
+
+    /* Layout */
+    .app-container {
+      max-width: 1050px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen { display: none; animation: fadeIn 0.35s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake { animation: shake 0.4s ease; }
+    .float-anim { animation: float 3s ease-in-out infinite; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #fff;
+      background: var(--bg-card);
+      border-color: var(--border);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.12); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border-color: #fcd34d;
+      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: #34d399;
+    }
+    .btn-sky {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      border-color: #38bdf8;
+    }
+    .btn-purple {
+      background: linear-gradient(135deg, #9333ea, #7e22ce);
+      border-color: #c084fc;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border-color: #f87171;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 0.85rem; border-radius: 8px; }
+    .btn-lg { padding: 14px 26px; font-size: 1.08rem; }
+
+    /* Cards & Panels */
+    .panel {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Title Screen */
+    .hero-banner {
+      text-align: center;
+      padding: 36px 20px;
+      background: linear-gradient(160deg, rgba(49, 46, 129, 0.6), rgba(15, 23, 42, 0.9));
+      border: 1px solid #4f46e5;
+      border-radius: 20px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(251, 191, 36, 0.15);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .hero-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      background: linear-gradient(to right, #fef08a, #fbbf24, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .hero-subtitle { color: var(--muted); max-width: 650px; margin: 0 auto 24px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+    }
+
+    /* Class Selection */
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .class-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .class-card:hover { border-color: var(--sky); transform: translateY(-3px); }
+    .class-card.selected {
+      border-color: var(--gold);
+      background: rgba(251, 191, 36, 0.1);
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.2);
+    }
+    .class-icon { font-size: 2.5rem; margin-bottom: 8px; }
+
+    /* Top HUD */
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin-bottom: 18px;
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      backdrop-filter: blur(10px);
+    }
+    .hud-profile { display: flex; align-items: center; gap: 12px; }
+    .avatar-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #312e81, #1e293b);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+    .bars-wrap { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+    .stat-bar-group { min-width: 130px; }
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+    .progress-track {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    .progress-fill { height: 100%; transition: width 0.4s ease; }
+    .hp-fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+    .xp-fill { background: linear-gradient(90deg, #38bdf8, #818cf8); }
+    .enemy-hp-fill { background: linear-gradient(90deg, #dc2626, #f59e0b); }
+
+    .gold-pill {
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: var(--gold);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* World Map */
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .stage-card {
+      background: linear-gradient(165deg, var(--bg-card), var(--bg-panel));
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.25s;
+    }
+    .stage-card.unlocked:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+    }
+    .stage-card.locked { opacity: 0.55; filter: grayscale(0.7); }
+    .stage-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .stage-num {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--sky);
+      letter-spacing: 0.7px;
+    }
+    .stars { color: var(--gold); font-size: 1.1rem; letter-spacing: 2px; }
+    .stage-topic {
+      display: inline-block;
+      font-size: 0.78rem;
+      background: rgba(56, 189, 248, 0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 9px;
+      border-radius: 6px;
+      margin: 6px 0 10px;
+    }
+
+    /* Battle Arena */
+    .battle-stage-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .step-dots { display: flex; gap: 8px; align-items: center; }
+    .step-dot {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .step-dot.active { background: var(--gold); color: #0f172a; border-color: #fde68a; }
+    .step-dot.done { background: var(--emerald); color: #fff; border-color: #6ee7b7; }
+
+    .arena-visual {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      padding: 22px;
+      background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 85%);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .arena-visual { grid-template-columns: 1fr; gap: 12px; }
+      .vs-badge { display: none; }
+    }
+    .combatant { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .sprite-box {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.1rem;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid var(--border);
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+    .vs-badge {
+      font-weight: 900;
+      font-size: 1.4rem;
+      color: var(--gold);
+      text-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+    }
+
+    .dialogue-box {
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 4px solid var(--purple);
+      padding: 10px 14px;
+      border-radius: 0 10px 10px 0;
+      font-style: italic;
+      color: #cbd5e1;
+      margin-bottom: 16px;
+      font-size: 0.94rem;
+    }
+
+    .question-box {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 20px;
+      font-size: 1.08rem;
+      margin-bottom: 16px;
+      line-height: 1.65;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+      padding: 14px 16px;
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--sky); background: #334155; }
+    .option-btn:disabled { cursor: default; }
+    .option-btn.correct { border-color: var(--emerald); background: rgba(16, 185, 129, 0.2); }
+    .option-btn.wrong { border-color: var(--crimson); background: rgba(239, 68, 68, 0.2); }
+    .option-btn.eliminated { opacity: 0.25; text-decoration: line-through; pointer-events: none; }
+    .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .item-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .explanation-box {
+      padding: 16px 18px;
+      border-radius: 12px;
+      margin-top: 12px;
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .explanation-box.show { display: block; }
+    .explanation-box.win {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid var(--emerald);
+    }
+    .explanation-box.lose {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--crimson);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 700px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.25s ease;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shop-item, .codex-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .shop-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+    .input-field, textarea.input-field {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    .input-field:focus { outline: none; border-color: var(--gold); }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #065f46;
+      color: #ecfdf5;
+      border: 1px solid #34d399;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 200;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Persistent HUD (Hidden on Title Screen) -->
+    <header id="hud" class="hud" style="display: none;">
+      <div class="hud-profile">
+        <div class="avatar-box" id="hudAvatar">⚔️</div>
+        <div>
+          <div style="font-weight: 800; font-size: 1rem;">
+            <span id="hudName">Petualang</span>
+            <span style="color: var(--gold); font-size: 0.82rem; margin-left: 4px;">Lv.<span id="hudLevel">1</span></span>
+          </div>
+          <div style="font-size: 0.78rem; color: var(--muted);" id="hudClass">Ksatria Kombinasi</div>
+        </div>
+      </div>
+
+      <div class="bars-wrap">
+        <div class="stat-bar-group">
+          <div class="stat-label"><span>❤️ HP</span><span id="hudHpText">100/100</span></div>
+          <div class="progress-track"><div class="progress-fill hp-fill" id="hudHpBar" style="width: 100%;"></div></div>
+        </div>
+        <div class="stat-bar-group">
+          <div class="stat-label"><span>✨ XP</span><span id="hudXpText">0/100</span></div>
+          <div class="progress-track"><div class="progress-fill xp-fill" id="hudXpBar" style="width: 0%;"></div></div>
+        </div>
+        <div class="gold-pill">🪙 <span id="hudGold">50</span></div>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn btn-sm btn-sky" onclick="openCodex()">📘 Rumus</button>
+        <button class="btn btn-sm btn-purple" onclick="openShop()">🧪 Toko</button>
+        <button class="btn btn-sm btn-emerald" onclick="manualSave()">💾 Simpan</button>
+        <button class="btn btn-sm" id="soundToggleBtn" onclick="toggleSound()">🔊</button>
+        <button class="btn btn-sm" onclick="goTitleScreen()">🏠 Menu</button>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: TITLE & SAVE MANAGER -->
+    <section id="screen-title" class="screen active">
+      <div class="hero-banner">
+        <div class="hero-badge">Matematika Wajib & Peminatan SMA • Kelas XII</div>
+        <h1 class="hero-title">CHRONICLES OF PROBABILITY</h1>
+        <p class="hero-subtitle">
+          Taklukkan 5 Kerajaan Peluang, kalahkan para penjaga dengan logika matematikamu, kumpulkan item legendaris, dan jadilah Grandmaster Probabilitas!
+        </p>
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <button id="continueBtn" class="btn btn-primary btn-lg" onclick="continueGame()" style="display: none;">
+            ▶️ Lanjutkan Petualangan
+          </button>
+          <button class="btn btn-sky btn-lg" onclick="showNewGameModal()">
+            ⚔️ Mulai Petualangan Baru
+          </button>
+          <button class="btn btn-lg" onclick="openSaveTransferModal()">
+            💾 Ekspor / Impor Save
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3 style="color: var(--gold); margin-bottom: 10px;">📜 Status Simpanan Terakhir</h3>
+          <div id="saveSummaryBox" style="color: var(--muted); font-size: 0.94rem;">
+            Belum ada data petualangan tersimpan di browser ini. Silakan mulai petualangan baru atau impor kode save.
+          </div>
+        </div>
+        <div class="panel">
+          <h3 style="color: var(--sky); margin-bottom: 10px;">🗺️ Peta Materi Pembelajaran</h3>
+          <ul style="list-style: none; font-size: 0.92rem; color: #cbd5e1; display: grid; gap: 6px;">
+            <li>• <b>Lv 1:</b> Kaidah Pencacahan & Faktorial</li>
+            <li>• <b>Lv 2:</b> Permutasi (Unsur Sama, Siklis) & Kombinasi</li>
+            <li>• <b>Lv 3:</b> Ruang Sampel, Peluang Komplemen & Frekuensi Harapan</li>
+            <li>• <b>Lv 4:</b> Kejadian Majemuk (Saling Lepas & Saling Bebas)</li>
+            <li>• <b>Lv 5:</b> Peluang Bersyarat & Tantangan Boss Akhir</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: WORLD MAP -->
+    <section id="screen-map" class="screen">
+      <div class="panel" style="margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+        <div>
+          <h2 style="color: var(--gold);">🗺️ Peta Kerajaan Probabilitas</h2>
+          <p style="color: var(--muted); font-size: 0.92rem;">Pilih wilayah untuk bertualang. Raih minimal 1 bintang untuk membuka wilayah berikutnya!</p>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <span style="font-size: 0.9rem; color: #cbd5e1;">Total Bintang: <strong style="color: var(--gold);" id="totalStarsText">0 / 15 ★</strong></span>
+          <button class="btn btn-sm btn-emerald" onclick="restAtCamp()">⛺ Istirahat di Kemah (Pulihkan HP Gratis)</button>
+        </div>
+      </div>
+
+      <div class="map-grid" id="mapGrid"></div>
+    </section>
+
+    <!-- SCREEN 3: BATTLE / ADVENTURE ENCOUNTER -->
+    <section id="screen-battle" class="screen">
+      <div class="panel">
+        <div class="battle-stage-bar">
+          <div>
+            <span style="font-size: 0.82rem; color: var(--sky); font-weight: 700;" id="battleStageName">LEVEL 1</span>
+            <h2 id="battleTitle" style="font-size: 1.25rem;">Desa Pencacahan</h2>
+          </div>
+          <div class="step-dots" id="stepDots"></div>
+          <button class="btn btn-sm" onclick="retreatToMap()">🏃 Mundur ke Peta</button>
+        </div>
+
+        <div class="arena-visual">
+          <div class="combatant">
+            <div class="sprite-box float-anim" id="heroBattleSprite">⚔️</div>
+            <div style="font-weight: 700;" id="heroBattleName">Hero</div>
+            <div style="font-size: 0.8rem; color: var(--emerald);" id="shieldIndicator"></div>
+          </div>
+
+          <div class="vs-badge">VS</div>
+
+          <div class="combatant">
+            <div class="sprite-box float-anim" id="enemySprite" style="border-color: var(--crimson);">👺</div>
+            <div style="font-weight: 700; color: #fca5a5;" id="enemyName">Penjaga Gerbang</div>
+            <div style="width: 150px;">
+              <div class="stat-label" style="font-size: 0.72rem;"><span>HP Musuh</span><span id="enemyHpText">1/1</span></div>
+              <div class="progress-track"><div class="progress-fill enemy-hp-fill" id="enemyHpBar" style="width: 100%;"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialogue-box" id="storyDialogue">
+          "Hentikan langkahmu! Jawab teka-teki peluangku jika ingin lewat!"
+        </div>
+
+        <!-- Active RPG Items -->
+        <div class="item-bar">
+          <span style="font-size: 0.85rem; font-weight: 700; color: var(--gold);">🎒 Tas Petualang:</span>
+          <button class="btn btn-sm" id="useHintBtn" onclick="useItem('hint')">
+            📜 Gulungan Petunjuk (<span id="countHint">0</span>)
+          </button>
+          <button class="btn btn-sm" id="useShieldBtn" onclick="useItem('shield')">
+            🛡️ Tameng Peluang (<span id="countShield">0</span>)
+          </button>
+          <button class="btn btn-sm" id="usePotionBtn" onclick="useItem('potion')">
+            🧪 Ramuan +35 HP (<span id="countPotion">0</span>)
+          </button>
+        </div>
+
+        <!-- Question & Options -->
+        <div class="question-box" id="questionText">Memuat soal...</div>
+        <div class="options-grid" id="optionsGrid"></div>
+
+        <!-- Explanation & Next Action -->
+        <div class="explanation-box" id="explanationBox">
+          <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 6px;" id="feedbackTitle"></div>
+          <div id="explanationContent" style="font-size: 0.95rem; line-height: 1.6;"></div>
+          <div style="margin-top: 14px; text-align: right;">
+            <button class="btn btn-primary" id="nextEncounterBtn" onclick="nextEncounter()">Lanjutkan Petualangan ➡️</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: STAGE RESULT -->
+    <section id="screen-result" class="screen">
+      <div class="panel" style="max-width: 620px; margin: 24px auto; text-align: center;">
+        <div id="resultIcon" style="font-size: 4rem; margin-bottom: 10px;">🏆</div>
+        <h2 id="resultHeading" style="color: var(--gold); font-size: 1.8rem; margin-bottom: 8px;">Wilayah Ditaklukkan!</h2>
+        <div id="resultStars" style="font-size: 2rem; color: var(--gold); margin-bottom: 12px;">★★★</div>
+        <p id="resultDesc" style="color: #cbd5e1; margin-bottom: 20px;"></p>
+
+        <div class="grid-2" style="margin-bottom: 22px; text-align: left;">
+          <div class="shop-item" style="margin: 0;">
+            <span>🎯 Akurasi Jawaban</span>
+            <strong id="resultAccuracy" style="color: var(--sky);">4/4</strong>
+          </div>
+          <div class="shop-item" style="margin: 0;">
+            <span>🎁 Hadiah Didapat</span>
+            <strong id="resultReward" style="color: var(--gold);">+80 XP | +50 🪙</strong>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-lg" onclick="showMap()">🗺️ Kembali ke Peta</button>
+          <button class="btn btn-sky btn-lg" id="replayStageBtn" onclick="replayCurrentStage()">🔄 Ulangi Level</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: NEW GAME -->
+  <div class="modal-backdrop" id="newGameModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>✨ Ciptakan Karakter Petualang</h3>
+        <button class="btn btn-sm" onclick="closeModal('newGameModal')">✖</button>
+      </div>
+      <div style="margin-bottom: 14px;">
+        <label style="display: block; font-size: 0.9rem; margin-bottom: 6px; font-weight: 600;">Nama Petualang:</label>
+        <input type="text" id="newHeroName" class="input-field" placeholder="Contoh: Arya Sang Peluang" maxlength="20" />
+      </div>
+      <label style="display: block; font-size: 0.9rem; font-weight: 600;">Pilih Kelas (Class):</label>
+      <div class="class-grid">
+        <div class="class-card selected" onclick="selectClass('Ksatria Kombinasi', '⚔️', 120, this)">
+          <div class="class-icon">⚔️</div>
+          <div style="font-weight: 700; color: var(--gold);">Ksatria Kombinasi</div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">Max HP tinggi (120 HP). Cocok untuk pertarungan panjang.</div>
+        </div>
+        <div class="class-card" onclick="selectClass('Penyihir Permutasi', '🧙', 100, this)">
+          <div class="class-icon">🧙</div>
+          <div style="font-weight: 700; color: var(--sky);">Penyihir Permutasi</div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">Mulai dengan 2 Gulungan Petunjuk & +25 Koin ekstra.</div>
+        </div>
+        <div class="class-card" onclick="selectClass('Pemanah Ruang Sampel', '🏹', 105, this)">
+          <div class="class-icon">🏹</div>
+          <div style="font-weight: 700; color: var(--emerald);">Pemanah Ruang Sampel</div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 4px;">Mulai dengan 2 Tameng Peluang & 1 Ramuan HP.</div>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+        <button class="btn" onclick="closeModal('newGameModal')">Batal</button>
+        <button class="btn btn-primary" onclick="startNewGame()">🚀 Mulai Petualangan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SHOP -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>🧪 Toko Alkemis Peluang</h3>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <span class="gold-pill">🪙 <span id="shopGold">0</span></span>
+          <button class="btn btn-sm" onclick="closeModal('shopModal')">✖</button>
+        </div>
+      </div>
+      <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 14px;">Gunakan koin emas hasil petualangan untuk membeli perlengkapan pendukung!</p>
+
+      <div class="shop-item">
+        <div>
+          <div style="font-weight: 700;">🧪 Ramuan Penyembuh (+35 HP)</div>
+          <div style="font-size: 0.82rem; color: var(--muted);">Memulihkan 35 HP di tengah pertarungan. (Dimiliki: <span id="shopPotionQty">0</span>)</div>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="buyItem('potion', 25)">Beli (25 🪙)</button>
+      </div>
+
+      <div class="shop-item">
+        <div>
+          <div style="font-weight: 700;">📜 Gulungan Petunjuk (50:50)</div>
+          <div style="font-size: 0.82rem; color: var(--muted);">Menghapus 2 pilihan jawaban yang salah saat soal berlangsung. (Dimiliki: <span id="shopHintQty">0</span>)</div>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="buyItem('hint', 35)">Beli (35 🪙)</button>
+      </div>
+
+      <div class="shop-item">
+        <div>
+          <div style="font-weight: 700;">🛡️ Tameng Probabilitas</div>
+          <div style="font-size: 0.82rem; color: var(--muted);">Menangkis 100% damage jika jawabanmu salah pada soal aktif. (Dimiliki: <span id="shopShieldQty">0</span>)</div>
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="buyItem('shield', 30)">Beli (30 🪙)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CODEX / BUKU SAKU RUMUS -->
+  <div class="modal-backdrop" id="codexModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📘 Buku Saku Rumus Peluang SMA</h3>
+        <button class="btn btn-sm" onclick="closeModal('codexModal')">✖</button>
+      </div>
+      <div class="codex-item">
+        <h4 style="color: var(--gold); margin-bottom: 4px;">1. Kaidah Pencacahan & Faktorial</h4>
+        <p style="font-size: 0.9rem;">• <b>Aturan Penjumlahan:</b> Kejadian saling lepas (tidak terjadi bersamaan) → n<sub>1</sub> + n<sub>2</sub>.<br>
+        • <b>Aturan Perkalian:</b> Kejadian berurutan / bertahap → n<sub>1</sub> × n<sub>2</sub>.<br>
+        • <b>Faktorial:</b> n! = n × (n - 1) × ... × 2 × 1, dengan 0! = 1.</p>
+      </div>
+      <div class="codex-item">
+        <h4 style="color: var(--sky); margin-bottom: 4px;">2. Permutasi & Kombinasi</h4>
+        <p style="font-size: 0.9rem;">• <b>Permutasi (memperhatikan urutan):</b> P(n, r) = n! / (n - r)!<br>
+        • <b>Permutasi Unsur Sama:</b> n! / (k<sub>1</sub>! · k<sub>2</sub>! · ...)<br>
+        • <b>Permutasi Siklis (melingkar):</b> (n - 1)!<br>
+        • <b>Kombinasi (tanpa urutan):</b> C(n, r) = n! / [r! (n - r)!]</p>
+      </div>
+      <div class="codex-item">
+        <h4 style="color: var(--emerald); margin-bottom: 4px;">3. Peluang Kejadian & Frekuensi Harapan</h4>
+        <p style="font-size: 0.9rem;">• <b>Peluang:</b> P(A) = n(A) / n(S), dengan 0 ≤ P(A) ≤ 1.<br>
+        • <b>Komplemen:</b> P(A') = 1 - P(A).<br>
+        • <b>Frekuensi Harapan:</b> F<sub>h</sub> = P(A) × banyak percobaan (N).</p>
+      </div>
+      <div class="codex-item">
+        <h4 style="color: var(--purple); margin-bottom: 4px;">4. Kejadian Majemuk & Peluang Bersyarat</h4>
+        <p style="font-size: 0.9rem;">• <b>Saling Lepas:</b> P(A ∪ B) = P(A) + P(B)<br>
+        • <b>Tidak Saling Lepas:</b> P(A ∪ B) = P(A) + P(B) - P(A ∩ B)<br>
+        • <b>Saling Bebas:</b> P(A ∩ B) = P(A) × P(B)<br>
+        • <b>Peluang Bersyarat (B setelah A):</b> P(B | A) = P(A ∩ B) / P(A)</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT / IMPORT SAVE -->
+  <div class="modal-backdrop" id="saveTransferModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>💾 Ekspor & Impor Data Simpanan</h3>
+        <button class="btn btn-sm" onclick="closeModal('saveTransferModal')">✖</button>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 12px;">
+        Selain tersimpan otomatis di browser ini, kamu bisa menyalin <b>Kode Simpanan</b> di bawah untuk memindahkan progres permainan ke perangkat/browser lain.
+      </p>
+      <div style="margin-bottom: 16px;">
+        <label style="font-weight: 700; font-size: 0.88rem; display: block; margin-bottom: 6px;">Kode Simpanan Saat Ini:</label>
+        <textarea id="exportSaveCode" class="input-field" rows="3" readonly></textarea>
+        <button class="btn btn-sm btn-sky" style="margin-top: 8px;" onclick="copySaveCode()">📋 Salin Kode Save</button>
+      </div>
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 14px 0;">
+      <div>
+        <label style="font-weight: 700; font-size: 0.88rem; display: block; margin-bottom: 6px;">Muat Dari Kode Simpanan:</label>
+        <textarea id="importSaveCode" class="input-field" rows="3" placeholder="Tempel (paste) kode simpananmu di sini..."></textarea>
+        <div style="display: flex; justify-content: space-between; margin-top: 10px; flex-wrap: wrap; gap: 8px;">
+          <button class="btn btn-sm btn-danger" onclick="deleteSaveData()">🗑️ Hapus Save Browser</button>
+          <button class="btn btn-sm btn-emerald" onclick="importSaveData()">📥 Muat & Lanjutkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Permainan berhasil disimpan!</div>
+
+  <script>
+    /* =========================================================================
+       1. WEB AUDIO SYNTHESIZER (Retro RPG SFX tanpa file eksternal)
+       ========================================================================= */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(700, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === 'hit') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(660, now + 0.08);
+          osc.frequency.setValueAtTime(880, now + 0.16);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+        } else if (type === 'damage') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(70, now + 0.25);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now); osc.stop(now + 0.28);
+        } else if (type === 'victory') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g); g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.11, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.25);
+            o.start(now + idx * 0.1); o.stop(now + idx * 0.1 + 0.26);
+          });
+        }
+      } catch (e) { /* Ignore audio errors if blocked */ }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) playTone('click');
+    }
+
+    /* =========================================================================
+       2. CURRICULUM & ADVENTURE STAGES DATA (Peluang SMA)
+       ========================================================================= */
+    const STAGES = [
+      {
+        id: 1,
+        name: "Desa Pencacahan",
+        topic: "Aturan Penjumlahan, Perkalian & Faktorial",
+        icon: "🏘️",
+        desc: "Gerbang awal menuju Kerajaan Probabilitas. Kalahkan para goblin yang menjaga jalur perjalanan!",
+        rewardXp: 60,
+        rewardGold: 40,
+        encounters: [
+          {
+            enemyName: "Goblin Persimpangan",
+            enemySprite: "👺",
+            dialogue: "Hehe! Kau mau lewat ke Desa C? Hitung dulu berapa banyak jalur yang ada!",
+            question: "Dari Desa A ke Desa B tersedia <b>3 jalur darat</b> dan <b>2 jalur sungai</b>. Dari Desa B ke Desa C terdapat <b>4 jembatan</b>. Banyaknya cara seorang petualang pergi dari Desa A ke Desa C melalui Desa B adalah...",
+            options: ["9 cara", "14 cara", "20 cara", "24 cara"],
+            correct: 2,
+            explanation: "Dari A ke B bersifat saling lepas (pilih darat ATAU sungai), maka banyak cara = 3 + 2 = 5 cara. Dari B ke C ada 4 cara. Karena perjalanan dilakukan berurutan (A→B lalu B→C), gunakan aturan perkalian: <b>5 × 4 = 20 cara</b>."
+          },
+          {
+            enemyName: "Kurcaci Kode Rahasia",
+            enemySprite: "🧌",
+            dialogue: "Brankas desa terkunci kode 3 angka! Bisakah kau menghitung semua kemungkinannya?",
+            question: "Dari angka-angka <b>1, 2, 3, 4, 5, dan 6</b> akan dibentuk bilangan ratusan (3 angka) dengan syarat <b>tidak boleh ada angka yang berulang</b>. Banyak bilangan yang dapat dibentuk adalah...",
+            options: ["100 bilangan", "120 bilangan", "180 bilangan", "216 bilangan"],
+            correct: 1,
+            explanation: "Tersedia 6 angka. Kotak ratusan dapat diisi 6 angka, puluhan sisa 5 angka, satuan sisa 4 angka. Total bilangan = <b>6 × 5 × 4 = 120 bilangan</b>."
+          },
+          {
+            enemyName: "Penjaga Angka Genap",
+            enemySprite: "🛡️",
+            dialogue: "Hanya bilangan genap yang kuizinkan melintas di jembatan ini!",
+            question: "Dari angka <b>1, 2, 3, 4, 5</b> akan disusun bilangan terdiri atas 3 angka berbeda dan bernilai <b>genap</b>. Banyaknya bilangan yang terbentuk adalah...",
+            options: ["12 bilangan", "24 bilangan", "36 bilangan", "60 bilangan"],
+            correct: 1,
+            explanation: "Syarat genap ditentukan oleh angka satuan, yaitu {2, 4} = <b>2 pilihan</b>. Setelah 1 angka dipakai di satuan, tersisa 4 angka untuk ratusan dan 3 angka untuk puluhan. Jadi totalnya = <b>4 × 3 × 2 = 24 bilangan</b>."
+          },
+          {
+            enemyName: "BOSS: Raja Faktorial",
+            enemySprite: "👑",
+            dialogue: "Selamat telah sampai sejauh ini! Sekarang hadapi kekuatan notasi faktorialku!",
+            question: "Nilai dari <span class='frac'><span class='num'>8!</span><span class='den'>6! × 2!</span></span> adalah...",
+            options: ["14", "28", "42", "56"],
+            correct: 1,
+            explanation: "Uraikan 8! = 8 × 7 × 6!. Maka <span class='frac'><span class='num'>8 × 7 × 6!</span><span class='den'>6! × 2 × 1</span></span> = <span class='frac'><span class='num'>56</span><span class='den'>2</span></span> = <b>28</b>."
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: "Hutan Kombinatoria",
+        topic: "Permutasi Unsur Sama, Siklis & Kombinasi",
+        icon: "🌲",
+        desc: "Hutan lebat penuh susunan huruf sihir dan formasi melingkar. Hanya ahli permutasi & kombinasi yang bisa keluar!",
+        rewardXp: 85,
+        rewardGold: 55,
+        encounters: [
+          {
+            enemyName: "Peri Anagram",
+            enemySprite: "🧚",
+            dialogue: "Susun kembali huruf-huruf mantra ini tanpa ada susunan ganda!",
+            question: "Banyaknya susunan huruf (kata) berbeda yang dapat dibentuk dari semua huruf pada kata <b>\"ALJABAR\"</b> adalah...",
+            options: ["420 susunan", "840 susunan", "1.680 susunan", "5.040 susunan"],
+            correct: 1,
+            explanation: "Kata ALJABAR memiliki 7 huruf, dengan unsur sama huruf 'A' sebanyak 3 buah. Permutasi unsur sama: <span class='frac'><span class='num'>7!</span><span class='den'>3!</span></span> = 7 × 6 × 5 × 4 = <b>840 susunan</b>."
+          },
+          {
+            enemyName: "Serigala Api Unggun",
+            enemySprite: "🐺",
+            dialogue: "Para ksatria duduk melingkari api unggun. Berapa banyak formasinya?",
+            question: "Sebanyak <b>6 orang petualang</b> duduk mengelilingi meja bundar. Jika <b>2 orang tertentu harus selalu duduk berdampingan</b>, banyak cara mereka duduk adalah...",
+            options: ["24 cara", "48 cara", "72 cara", "120 cara"],
+            correct: 1,
+            explanation: "Anggap 2 orang yang selalu berdampingan sebagai 1 kesatuan, sehingga ada 5 objek melingkar. Permutasi siklis = (5 - 1)! = 4! = 24. Kedua orang tersebut bisa bertukar tempat sebanyak 2! = 2 cara. Total = <b>24 × 2 = 48 cara</b>."
+          },
+          {
+            enemyName: "Pemanah Hutan",
+            enemySprite: "🧝",
+            dialogue: "Memilih tim tidak memandang urutan! Jangan tertukar antara permutasi dan kombinasi!",
+            question: "Seorang komandan akan memilih <b>3 orang pemanah</b> dari <b>8 kandidat terbaik</b> untuk misi rahasia. Banyak cara pemilihan tim tersebut adalah...",
+            options: ["24 cara", "56 cara", "112 cara", "336 cara"],
+            correct: 1,
+            explanation: "Karena urutan pemilihan tidak diperhatikan, gunakan kombinasi C(8, 3) = <span class='frac'><span class='num'>8 × 7 × 6</span><span class='den'>3 × 2 × 1</span></span> = <b>56 cara</b>."
+          },
+          {
+            enemyName: "BOSS: Roh Penjaga Kombinasi",
+            enemySprite: "🌳",
+            dialogue: "Tunjukkan ketajaman logikamu dalam mengambil batu sihir dari kantongku!",
+            question: "Dalam sebuah kantong terdapat <b>5 batu merah</b> dan <b>4 batu biru</b>. Akan diambil 3 batu sekaligus. Banyak cara mengambil tepat <b>2 batu merah dan 1 batu biru</b> adalah...",
+            options: ["20 cara", "30 cara", "40 cara", "84 cara"],
+            correct: 2,
+            explanation: "Pilih 2 merah dari 5: C(5, 2) = 10. Pilih 1 biru dari 4: C(4, 1) = 4. Total cara = C(5, 2) × C(4, 1) = <b>10 × 4 = 40 cara</b>."
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: "Kastil Ruang Sampel",
+        topic: "Peluang Kejadian, Komplemen & Frekuensi Harapan",
+        icon: "🏰",
+        desc: "Kastil megah tempat para golem melempar dadu dan koin keberuntungan!",
+        rewardXp: 110,
+        rewardGold: 70,
+        encounters: [
+          {
+            enemyName: "Golem Dadu Kembar",
+            enemySprite: "🎲",
+            dialogue: "Lempar dua daduku dan tebak peluang jumlahnya!",
+            question: "Dua buah dadu bersisi 6 dilempar bersamaan satu kali. Peluang munculnya mata dadu <b>berjumlah 9</b> adalah...",
+            options: [
+              "<span class='frac'><span class='num'>1</span><span class='den'>12</span></span>",
+              "<span class='frac'><span class='num'>1</span><span class='den'>9</span></span>",
+              "<span class='frac'><span class='num'>1</span><span class='den'>6</span></span>",
+              "<span class='frac'><span class='num'>5</span><span class='den'>36</span></span>"
+            ],
+            correct: 1,
+            explanation: "Ruang sampel dua dadu n(S) = 6 × 6 = 36. Pasangan berjumlah 9 adalah {(3,6), (4,5), (5,4), (6,3)}, jadi n(A) = 4. Peluang P(A) = 4/36 = <b>1/9</b>."
+          },
+          {
+            enemyName: "Ksatria Tiga Koin",
+            enemySprite: "🪙",
+            dialogue: "Tiga koin logam terbang ke udara. Berapa peluang munculnya paling sedikit dua Gambar?",
+            question: "Tiga buah koin setimbang dilempar bersamaan. Peluang munculnya <b>paling sedikit 2 gambar (G)</b> adalah...",
+            options: [
+              "<span class='frac'><span class='num'>1</span><span class='den'>8</span></span>",
+              "<span class='frac'><span class='num'>3</span><span class='den'>8</span></span>",
+              "<span class='frac'><span class='num'>1</span><span class='den'>2</span></span>",
+              "<span class='frac'><span class='num'>5</span><span class='den'>8</span></span>"
+            ],
+            correct: 2,
+            explanation: "Ruang sampel 3 koin n(S) = 2³ = 8. Paling sedikit 2G berarti 2G atau 3G: {AGG, GAG, GGA, GGG} = 4 kejadian. Maka P = 4/8 = <b>1/2</b>."
+          },
+          {
+            enemyName: "Penembak Jitu Kastil",
+            enemySprite: "🎯",
+            dialogue: "Hitunglah berapa kali anak panahku diperkirakan meleset!",
+            question: "Peluang seorang pemanah mengenai sasaran adalah <b>0,78</b>. Jika ia melepaskan <b>200 anak panah</b>, frekuensi harapan anak panah yang <b>TIDAK</b> mengenai sasaran adalah...",
+            options: ["22 kali", "44 kali", "78 kali", "156 kali"],
+            correct: 1,
+            explanation: "Peluang gagal (komplemen) = 1 - 0,78 = 0,22. Frekuensi harapan gagal = P(gagal) × N = 0,22 × 200 = <b>44 kali</b>."
+          },
+          {
+            enemyName: "BOSS: Penjaga Peti Kastil",
+            enemySprite: "🗿",
+            dialogue: "Gabungkan kekuatan kombinasi dan peluang untuk membuka peti hartaku!",
+            question: "Sebuah peti berisi <b>6 kelereng putih</b> dan <b>4 kelereng hitam</b>. Diambil 2 kelereng sekaligus secara acak. Peluang terambilnya kedua kelereng berwarna putih adalah...",
+            options: [
+              "<span class='frac'><span class='num'>1</span><span class='den'>3</span></span>",
+              "<span class='frac'><span class='num'>2</span><span class='den'>5</span></span>",
+              "<span class='frac'><span class='num'>3</span><span class='den'>10</span></span>",
+              "<span class='frac'><span class='num'>9</span><span class='den'>25</span></span>"
+            ],
+            correct: 0,
+            explanation: "Total kelereng = 10. Ruang sampel n(S) = C(10, 2) = 45. Banyak cara ambil 2 putih n(A) = C(6, 2) = 15. Peluang = 15/45 = <b>1/3</b>."
+          }
+        ]
+      },
+      {
+        id: 4,
+        name: "Menara Kejadian Majemuk",
+        topic: "Saling Lepas, Tidak Saling Lepas & Saling Bebas",
+        icon: "🗼",
+        desc: "Menara tinggi yang diselimuti kabut kejadian majemuk. Waspadai jebakan irisan kejadian!",
+        rewardXp: 135,
+        rewardGold: 90,
+        encounters: [
+          {
+            enemyName: "Penyihir Kartu",
+            enemySprite: "🃏",
+            dialogue: "Ambil satu kartu dari dek sihir ini. Jangan sampai salah menghitung peluang gabungannya!",
+            question: "Sebuah kartu diambil secara acak dari satu set kartu bridge lengkap (52 kartu). Peluang terambilnya kartu <b>As ATAU kartu King</b> adalah...",
+            options: [
+              "<span class='frac'><span class='num'>1</span><span class='den'>13</span></span>",
+              "<span class='frac'><span class='num'>2</span><span class='den'>13</span></span>",
+              "<span class='frac'><span class='num'>4</span><span class='den'>13</span></span>",
+              "<span class='frac'><span class='num'>1</span><span class='den'>26</span></span>"
+            ],
+            correct: 1,
+            explanation: "As dan King adalah kejadian <b>saling lepas</b> (tidak ada kartu yang sekaligus As dan King). P(As ∪ King) = 4/52 + 4/52 = 8/52 = <b>2/13</b>."
+          },
+          {
+            enemyName: "Gargoyle Menara",
+            enemySprite: "🦇",
+            dialogue: "Hati-hati! Ada angka yang termasuk prima sekaligus genap!",
+            question: "Sebuah dadu bersisi 6 dilempar satu kali. Peluang munculnya mata dadu <b>bilangan prima ATAU bilangan genap</b> adalah...",
+            options: [
+              "<span class='frac'><span class='num'>1</span><span class='den'>2</span></span>",
+              "<span class='frac'><span class='num'>2</span><span class='den'>3</span></span>",
+              "<span class='frac'><span class='num'>5</span><span class='den'>6</span></span>",
+              "1"
+            ],
+            correct: 2,
+            explanation: "Prima A = {2, 3, 5}, Genap B = {2, 4, 6}. Irisannya A ∩ B = {2} (tidak saling lepas). P(A ∪ B) = 3/6 + 3/6 - 1/6 = <b>5/6</b>."
+          },
+          {
+            enemyName: "Duo Bayangan",
+            enemySprite: "👥",
+            dialogue: "Keberhasilan kami berdua tidak saling memengaruhi. Bisakah kau memprediksinya?",
+            question: "Peluang Ksatria A menyelesaikan misi adalah <span class='frac'><span class='num'>3</span><span class='den'>4</span></span>, sedangkan peluang Ksatria B menyelesaikan misi adalah <span class='frac'><span class='num'>2</span><span class='den'>3</span></span>. Peluang <b>Ksatria A berhasil DAN Ksatria B gagal</b> adalah...",
+            options: [
+              "<span class='frac'><span class='num'>1</span><span class='den'>6</span></span>",
+              "<span class='frac'><span class='num'>1</span><span class='den'>4</span></span>",
+              "<span class='frac'><span class='num'>1</span><span class='den'>2</span></span>",
+              "<span class='frac'><span class='num'>5</span><span class='den'>12</span></span>"
+            ],
+            correct: 1,
+            explanation: "P(A berhasil) = 3/4. P(B gagal) = 1 - 2/3 = 1/3. Karena saling bebas, P(A ∩ B') = 3/4 × 1/3 = 3/12 = <b>1/4</b>."
+          },
+          {
+            enemyName: "BOSS: Naga Pengembalian",
+            enemySprite: "🐉",
+            dialogue: "Perhatikan kata kuncinya: ramuan tersebut DIKEMBALIKAN lagi ke dalam peti!",
+            question: "Sebuah peti berisi <b>4 ramuan merah</b> dan <b>6 ramuan biru</b>. Diambil satu ramuan, <b>lalu dikembalikan lagi</b>, kemudian diambil satu ramuan lagi. Peluang terambil keduanya ramuan merah adalah...",
+            options: [
+              "<span class='frac'><span class='num'>2</span><span class='den'>15</span></span>",
+              "<span class='frac'><span class='num'>4</span><span class='den'>25</span></span>",
+              "<span class='frac'><span class='num'>6</span><span class='den'>25</span></span>",
+              "<span class='frac'><span class='num'>2</span><span class='den'>5</span></span>"
+            ],
+            correct: 1,
+            explanation: "Karena dikembalikan, jumlah isi peti tetap 10 (saling bebas). P(Merah 1) = 4/10 = 2/5. P(Merah 2) = 4/10 = 2/5. Maka P = 2/5 × 2/5 = <b>4/25</b>."
+          }
+        ]
+      },
+      {
+        id: 5,
+        name: "Tahta Master Probabilitas",
+        topic: "Peluang Bersyarat & Aplikasi Lanjutan",
+        icon: "🌋",
+        desc: "Pertarungan puncak melawan Sang Archmage! Kuasai peluang bersyarat untuk menamatkan petualangan!",
+        rewardXp: 200,
+        rewardGold: 150,
+        encounters: [
+          {
+            enemyName: "Ksatria Tanpa Pengembalian",
+            enemySprite: "⚔️",
+            dialogue: "Koin yang sudah diambil TIDAK dikembalikan! Ruang sampelmu pasti menyusut!",
+            question: "Di dalam tas terdapat <b>5 koin emas</b> dan <b>3 koin perak</b>. Diambil 2 koin satu per satu <b>tanpa pengembalian</b>. Peluang terambil koin pertama emas dan koin kedua perak adalah...",
+            options: [
+              "<span class='frac'><span class='num'>15</span><span class='den'>64</span></span>",
+              "<span class='frac'><span class='num'>15</span><span class='den'>56</span></span>",
+              "<span class='frac'><span class='num'>5</span><span class='den'>28</span></span>",
+              "<span class='frac'><span class='num'>3</span><span class='den'>8</span></span>"
+            ],
+            correct: 1,
+            explanation: "Pengambilan pertama emas: P(E₁) = 5/8. Sisa koin = 7 (perak tetap 3). Peluang kedua perak: P(P₂|E₁) = 3/7. Total peluang = 5/8 × 3/7 = <b>15/56</b>."
+          },
+          {
+            enemyName: "Cendekiawan Sihir",
+            enemySprite: "🔮",
+            dialogue: "Jika sebuah syarat sudah pasti terjadi, ruang sampelnya ikut berubah!",
+            question: "Di akademi sihir yang terdiri dari <b>40 murid</b>, diketahui <b>25 murid</b> menguasai sihir api, <b>20 murid</b> menguasai sihir air, dan <b>10 murid</b> menguasai keduanya. Jika dipilih satu murid yang diketahui menguasai sihir api, peluang ia juga menguasai sihir air adalah...",
+            options: [
+              "<span class='frac'><span class='num'>1</span><span class='den'>4</span></span>",
+              "<span class='frac'><span class='num'>2</span><span class='den'>5</span></span>",
+              "<span class='frac'><span class='num'>1</span><span class='den'>2</span></span>",
+              "<span class='frac'><span class='num'>5</span><span class='den'>8</span></span>"
+            ],
+            correct: 1,
+            explanation: "Peluang bersyarat P(Air | Api) = n(Api ∩ Air) / n(Api) = 10 / 25 = <b>2/5</b>."
+          },
+          {
+            enemyName: "Alkemis Eksperimen",
+            enemySprite: "⚗️",
+            dialogue: "Gunakan kecerdikanmu untuk menghitung peluang minimal satu keberhasilan!",
+            question: "Peluang seorang alkemis berhasil meramu ramuan legendaris dalam sekali percobaan adalah <b>0,3</b>. Jika ia mencoba <b>2 kali secara independen</b>, peluang ramuan tersebut berhasil dibuat <b>minimal sekali</b> adalah...",
+            options: ["0,09", "0,49", "0,51", "0,60"],
+            correct: 2,
+            explanation: "Gunakan komplemen! Lawan dari 'minimal 1 kali berhasil' adalah 'keduanya gagal'. P(gagal) = 1 - 0,3 = 0,7. P(2x gagal) = 0,7 × 0,7 = 0,49. Maka P(minimal 1 berhasil) = 1 - 0,49 = <b>0,51</b>."
+          },
+          {
+            enemyName: "FINAL BOSS: Archmage Probabilitas",
+            enemySprite: "🧙‍♂️",
+            dialogue: "Inilah ujian terakhirmu, wahai pahlawan! Pecahkan teka-teki Peluang Total ini!",
+            question: "Terdapat 2 kotak misteri. <b>Kotak I</b> berisi 2 mutiara dan 3 kerikil. <b>Kotak II</b> berisi 4 mutiara dan 1 kerikil. Dipilih satu kotak secara acak (peluang sama 1/2), lalu diambil 1 benda. Peluang yang terambil adalah <b>mutiara</b> adalah...",
+            options: [
+              "<span class='frac'><span class='num'>2</span><span class='den'>5</span></span>",
+              "<span class='frac'><span class='num'>1</span><span class='den'>2</span></span>",
+              "<span class='frac'><span class='num'>3</span><span class='den'>5</span></span>",
+              "<span class='frac'><span class='num'>4</span><span class='den'>5</span></span>"
+            ],
+            correct: 2,
+            explanation: "Gunakan aturan peluang total:<br>P(M) = P(K₁)·P(M|K₁) + P(K₂)·P(M|K₂)<br>= (1/2 × 2/5) + (1/2 × 4/5) = 2/10 + 4/10 = 6/10 = <b>3/5</b>."
+          }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       3. GAME STATE & SAVE/LOAD SYSTEM
+       ========================================================================= */
+    const SAVE_KEY = "chronicles_of_probability_save_v1";
+
+    let gameState = null;
+
+    // Temporary New Game creation state
+    let selectedClass = { name: "Ksatria Kombinasi", icon: "⚔️", maxHp: 120 };
+
+    // Temporary Battle State
+    let battle = {
+      stageId: 1,
+      encounterIdx: 0,
+      correctCount: 0,
+      shieldActive: false,
+      answered: false
+    };
+
+    function createDefaultState(name, cls) {
+      const state = {
+        name: name || "Petualang",
+        heroClass: cls.name,
+        avatar: cls.icon,
+        level: 1,
+        xp: 0,
+        xpToNext: 100,
+        hp: cls.maxHp,
+        maxHp: cls.maxHp,
+        gold: 40,
+        items: { hint: 1, shield: 1, potion: 1 },
+        unlockedStage: 1,
+        stars: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 },
+        lastSaved: new Date().toLocaleString('id-ID')
+      };
+
+      if (cls.name === "Penyihir Permutasi") {
+        state.items.hint = 3;
+        state.gold += 25;
+      } else if (cls.name === "Pemanah Ruang Sampel") {
+        state.items.shield = 3;
+        state.items.potion = 2;
+      }
+      return state;
+    }
+
+    function saveGame(showToastMsg = false) {
+      if (!gameState) return;
+      gameState.lastSaved = new Date().toLocaleString('id-ID');
+      localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+      updateTitleSaveInfo();
+      if (showToastMsg) showToast("💾 Permainan berhasil disimpan!");
+    }
+
+    function manualSave() {
+      playTone('click');
+      saveGame(true);
+    }
+
+    function loadSavedGame() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function updateTitleSaveInfo() {
+      const saved = loadSavedGame();
+      const continueBtn = document.getElementById('continueBtn');
+      const box = document.getElementById('saveSummaryBox');
+
+      if (saved) {
+        const totalStars = Object.values(saved.stars || {}).reduce((a, b) => a + b, 0);
+        continueBtn.style.display = 'inline-flex';
+        box.innerHTML = `
+          <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+            <span style="font-size:2rem;">${saved.avatar}</span>
+            <div>
+              <div style="color:#fff; font-weight:700; font-size:1.05rem;">${escapeHtml(saved.name)} <span style="color:var(--gold);">(Lv.${saved.level})</span></div>
+              <div style="font-size:0.85rem; color:var(--sky);">${saved.heroClass}</div>
+            </div>
+          </div>
+          <div>❤️ HP: <b>${saved.hp}/${saved.maxHp}</b> &nbsp;|&nbsp; 🪙 Koin: <b>${saved.gold}</b> &nbsp;|&nbsp; ★ Bintang: <b>${totalStars}/15</b></div>
+          <div style="margin-top:4px;">🗺️ Wilayah Terbuka: <b>Level ${saved.unlockedStage} dari 5</b></div>
+          <div style="margin-top:6px; font-size:0.8rem; color:#64748b;">Terakhir disimpan: ${saved.lastSaved || '-'}</div>
+        `;
+      } else {
+        continueBtn.style.display = 'none';
+        box.textContent = "Belum ada data petualangan tersimpan di browser ini. Silakan mulai petualangan baru atau impor kode save.";
+      }
+    }
+
+    /* =========================================================================
+       4. NAVIGATION & HUD RENDERING
+       ========================================================================= */
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+      document.getElementById('hud').style.display = screenId === 'screen-title' ? 'none' : 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goTitleScreen() {
+      playTone('click');
+      saveGame(false);
+      updateTitleSaveInfo();
+      switchScreen('screen-title');
+    }
+
+    function updateHUD() {
+      if (!gameState) return;
+      document.getElementById('hudAvatar').textContent = gameState.avatar;
+      document.getElementById('hudName').textContent = gameState.name;
+      document.getElementById('hudLevel').textContent = gameState.level;
+      document.getElementById('hudClass').textContent = gameState.heroClass;
+
+      const hpPct = Math.max(0, Math.min(100, (gameState.hp / gameState.maxHp) * 100));
+      document.getElementById('hudHpText').textContent = `${gameState.hp}/${gameState.maxHp}`;
+      document.getElementById('hudHpBar').style.width = hpPct + '%';
+
+      const xpPct = Math.max(0, Math.min(100, (gameState.xp / gameState.xpToNext) * 100));
+      document.getElementById('hudXpText').textContent = `${gameState.xp}/${gameState.xpToNext}`;
+      document.getElementById('hudXpBar').style.width = xpPct + '%';
+
+      document.getElementById('hudGold').textContent = gameState.gold;
+    }
+
+    /* =========================================================================
+       5. NEW GAME, CONTINUE & EXPORT/IMPORT
+       ========================================================================= */
+    function showNewGameModal() {
+      playTone('click');
+      document.getElementById('newHeroName').value = '';
+      openModal('newGameModal');
+    }
+
+    function selectClass(name, icon, maxHp, el) {
+      playTone('click');
+      selectedClass = { name, icon, maxHp };
+      document.querySelectorAll('.class-card').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function startNewGame() {
+      const nameInput = document.getElementById('newHeroName').value.trim();
+      const existing = loadSavedGame();
+      if (existing && !confirm("Memulai permainan baru akan menimpa simpanan di browser ini. Lanjutkan?")) {
+        return;
+      }
+      playTone('victory');
+      gameState = createDefaultState(nameInput || "Kesatria Peluang", selectedClass);
+      saveGame(true);
+      closeModal('newGameModal');
+      showMap();
+    }
+
+    function continueGame() {
+      playTone('click');
+      const saved = loadSavedGame();
+      if (!saved) return;
+      gameState = saved;
+      if (gameState.hp <= 0) gameState.hp = Math.ceil(gameState.maxHp * 0.5);
+      showMap();
+    }
+
+    function openSaveTransferModal() {
+      playTone('click');
+      const current = gameState || loadSavedGame();
+      const exportArea = document.getElementById('exportSaveCode');
+      if (current) {
+        exportArea.value = btoa(unescape(encodeURIComponent(JSON.stringify(current))));
+      } else {
+        exportArea.value = "(Belum ada data tersimpan)";
+      }
+      document.getElementById('importSaveCode').value = '';
+      openModal('saveTransferModal');
+    }
+
+    function copySaveCode() {
+      const area = document.getElementById('exportSaveCode');
+      if (!area.value || area.value.startsWith('(')) return;
+      area.select();
+      navigator.clipboard?.writeText(area.value);
+      showToast("📋 Kode simpanan disalin!");
+    }
+
+    function importSaveData() {
+      const code = document.getElementById('importSaveCode').value.trim();
+      if (!code) return alert("Tempelkan kode simpanan terlebih dahulu!");
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(code))));
+        if (!parsed.name || !parsed.stars || typeof parsed.unlockedStage !== 'number') {
+          throw new Error("Format tidak valid");
+        }
+        gameState = parsed;
+        saveGame(true);
+        closeModal('saveTransferModal');
+        showMap();
+      } catch (e) {
+        alert("Kode simpanan tidak valid atau rusak!");
+      }
+    }
+
+    function deleteSaveData() {
+      if (confirm("Yakin ingin menghapus permanen data simpanan di browser ini?")) {
+        localStorage.removeItem(SAVE_KEY);
+        gameState = null;
+        updateTitleSaveInfo();
+        closeModal('saveTransferModal');
+        switchScreen('screen-title');
+        showToast("🗑️ Data simpanan dihapus.");
+      }
+    }
+
+    /* =========================================================================
+       6. WORLD MAP & CAMPFIRE
+       ========================================================================= */
+    function showMap() {
+      updateHUD();
+      const grid = document.getElementById('mapGrid');
+      grid.innerHTML = '';
+
+      let totalStars = 0;
+      STAGES.forEach(stage => {
+        const unlocked = stage.id <= gameState.unlockedStage;
+        const starsEarned = gameState.stars[stage.id] || 0;
+        totalStars += starsEarned;
+        const starsHtml = '★'.repeat(starsEarned) + '☆'.repeat(3 - starsEarned);
+
+        const card = document.createElement('div');
+        card.className = `stage-card ${unlocked ? 'unlocked' : 'locked'}`;
+        card.innerHTML = `
+          <div>
+            <div class="stage-header">
+              <div>
+                <div class="stage-num">Level ${stage.id}</div>
+                <h3 style="font-size:1.15rem; margin-top:2px;">${stage.icon} ${stage.name}</h3>
+              </div>
+              <div class="stars" title="${starsEarned} dari 3 Bintang">${starsHtml}</div>
+            </div>
+            <div class="stage-topic">${stage.topic}</div>
+            <p style="font-size:0.88rem; color:#cbd5e1; margin-bottom:14px;">${stage.desc}</p>
+          </div>
+          <div>
+            <div style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+              Hadiah: <span style="color:var(--sky);">+${stage.rewardXp} XP</span> &bull; <span style="color:var(--gold);">+${stage.rewardGold} 🪙</span>
+            </div>
+            ${unlocked
+              ? `<button class="btn btn-primary" style="width:100%;" onclick="startStage(${stage.id})">${starsEarned > 0 ? '🔄 Mainkan Lagi' : '⚔️ Masuki Wilayah'}</button>`
+              : `<button class="btn" style="width:100%;" disabled>🔒 Selesaikan Level ${stage.id - 1}</button>`
+            }
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('totalStarsText').textContent = `${totalStars} / ${STAGES.length * 3} ★`;
+      switchScreen('screen-map');
+    }
+
+    function restAtCamp() {
+      playTone('hit');
+      gameState.hp = gameState.maxHp;
+      updateHUD();
+      saveGame(false);
+      showToast("⛺ HP pulih sepenuhnya di perkemahan!");
+    }
+
+    /* =========================================================================
+       7. BATTLE SYSTEM & QUESTION ENGINE
+       ========================================================================= */
+    function startStage(stageId) {
+      playTone('click');
+      if (gameState.hp <= 0) {
+        gameState.hp = gameState.maxHp;
+      }
+      battle = {
+        stageId,
+        encounterIdx: 0,
+        correctCount: 0,
+        shieldActive: false,
+        answered: false
+      };
+      switchScreen('screen-battle');
+      renderEncounter();
+    }
+
+    function retreatToMap() {
+      if (confirm("Mundur ke peta dunia? Progres pertempuran di level ini akan diulang.")) {
+        playTone('click');
+        saveGame(false);
+        showMap();
+      }
+    }
+
+    function renderEncounter() {
+      const stage = STAGES.find(s => s.id === battle.stageId);
+      const enc = stage.encounters[battle.encounterIdx];
+      battle.answered = false;
+
+      document.getElementById('battleStageName').textContent = `LEVEL ${stage.id} — PERTEMUAN ${battle.encounterIdx + 1}/${stage.encounters.length}`;
+      document.getElementById('battleTitle').textContent = `${stage.icon} ${stage.name}`;
+
+      // Step progress dots
+      const dotsWrap = document.getElementById('stepDots');
+      dotsWrap.innerHTML = stage.encounters.map((_, i) => {
+        let cls = 'step-dot';
+        if (i < battle.encounterIdx) cls += ' done';
+        else if (i === battle.encounterIdx) cls += ' active';
+        return `<span class="${cls}">${i === stage.encounters.length - 1 ? 'BOSS' : i + 1}</span>`;
+      }).join('');
+
+      // Combatants
+      document.getElementById('heroBattleSprite').textContent = gameState.avatar;
+      document.getElementById('heroBattleName').textContent = gameState.name;
+      document.getElementById('shieldIndicator').textContent = battle.shieldActive ? "🛡️ Tameng Peluang Aktif!" : "";
+
+      document.getElementById('enemySprite').textContent = enc.enemySprite;
+      document.getElementById('enemyName').textContent = enc.enemyName;
+      document.getElementById('enemyHpText').textContent = "100/100";
+      document.getElementById('enemyHpBar').style.width = "100%";
+
+      document.getElementById('storyDialogue').textContent = `"${enc.dialogue}"`;
+      document.getElementById('questionText').innerHTML = enc.question;
+
+      // Render Options
+      const letters = ['A', 'B', 'C', 'D'];
+      const optGrid = document.getElementById('optionsGrid');
+      optGrid.innerHTML = '';
+      enc.options.forEach((optHtml, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.dataset.idx = idx;
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${optHtml}</span>`;
+        btn.onclick = () => submitAnswer(idx);
+        optGrid.appendChild(btn);
+      });
+
+      // Reset Explanation & Item buttons
+      const expBox = document.getElementById('explanationBox');
+      expBox.className = 'explanation-box';
+      updateBattleItemButtons();
+      updateHUD();
+    }
+
+    function updateBattleItemButtons() {
+      document.getElementById('countHint').textContent = gameState.items.hint;
+      document.getElementById('countShield').textContent = gameState.items.shield;
+      document.getElementById('countPotion').textContent = gameState.items.potion;
+
+      document.getElementById('useHintBtn').disabled = battle.answered || gameState.items.hint <= 0;
+      document.getElementById('useShieldBtn').disabled = battle.answered || battle.shieldActive || gameState.items.shield <= 0;
+      document.getElementById('usePotionBtn').disabled = gameState.hp >= gameState.maxHp || gameState.items.potion <= 0;
+    }
+
+    function useItem(type) {
+      if (gameState.items[type] <= 0) return;
+
+      if (type === 'potion') {
+        if (gameState.hp >= gameState.maxHp) return;
+        playTone('hit');
+        gameState.items.potion--;
+        gameState.hp = Math.min(gameState.maxHp, gameState.hp + 35);
+        showToast("🧪 +35 HP dipulihkan!");
+      } else if (type === 'shield') {
+        if (battle.shieldActive || battle.answered) return;
+        playTone('click');
+        gameState.items.shield--;
+        battle.shieldActive = true;
+        document.getElementById('shieldIndicator').textContent = "🛡️ Tameng Peluang Aktif!";
+        showToast("🛡️ Tameng siap menangkis serangan berikutnya!");
+      } else if (type === 'hint') {
+        if (battle.answered) return;
+        const stage = STAGES.find(s => s.id === battle.stageId);
+        const enc = stage.encounters[battle.encounterIdx];
+        const wrongBtns = Array.from(document.querySelectorAll('.option-btn'))
+          .filter(b => Number(b.dataset.idx) !== enc.correct && !b.classList.contains('eliminated'));
+        if (wrongBtns.length <= 1) return;
+
+        playTone('click');
+        gameState.items.hint--;
+        // Shuffle and eliminate 2 wrong options
+        wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => b.classList.add('eliminated'));
+        showToast("📜 2 pilihan salah telah disingkirkan!");
+      }
+
+      updateBattleItemButtons();
+      updateHUD();
+      saveGame(false);
+    }
+
+    function submitAnswer(chosenIdx) {
+      if (battle.answered) return;
+      battle.answered = true;
+
+      const stage = STAGES.find(s => s.id === battle.stageId);
+      const enc = stage.encounters[battle.encounterIdx];
+      const isCorrect = chosenIdx === enc.correct;
+
+      const btns = document.querySelectorAll('.option-btn');
+      btns.forEach(b => {
+        b.disabled = true;
+        const idx = Number(b.dataset.idx);
+        if (idx === enc.correct) b.classList.add('correct');
+        else if (idx === chosenIdx && !isCorrect) b.classList.add('wrong');
+      });
+
+      const expBox = document.getElementById('explanationBox');
+      const fbTitle = document.getElementById('feedbackTitle');
+      const expContent = document.getElementById('explanationContent');
+
+      if (isCorrect) {
+        playTone('hit');
+        battle.correctCount++;
+        battle.shieldActive = false; // shield resets if not triggered? Or keep? Let's keep shield if unused!
+        document.getElementById('enemyHpText').textContent = "0/100";
+        document.getElementById('enemyHpBar').style.width = "0%";
+        document.getElementById('enemySprite').classList.add('shake');
+        setTimeout(() => document.getElementById('enemySprite').classList.remove('shake'), 450);
+
+        expBox.className = 'explanation-box show win';
+        fbTitle.innerHTML = "✅ Serangan Tepat! Musuh Berhasil Dikalahkan!";
+      } else {
+        playTone('damage');
+        document.getElementById('heroBattleSprite').classList.add('shake');
+        setTimeout(() => document.getElementById('heroBattleSprite').classList.remove('shake'), 450);
+
+        let dmgMsg = "";
+        if (battle.shieldActive) {
+          battle.shieldActive = false;
+          document.getElementById('shieldIndicator').textContent = "";
+          dmgMsg = " (🛡️ Serangan musuh berhasil ditangkis Tameng Peluang!)";
+        } else {
+          const dmg = battle.encounterIdx === stage.encounters.length - 1 ? 35 : 25;
+          gameState.hp = Math.max(0, gameState.hp - dmg);
+          dmgMsg = ` (-${dmg} HP)`;
+        }
+
+        expBox.className = 'explanation-box show lose';
+        fbTitle.innerHTML = `❌ Jawaban Kurang Tepat!${dmgMsg}`;
+      }
+
+      expContent.innerHTML = `<b>Pembahasan:</b><br>${enc.explanation}`;
+      const nextBtn = document.getElementById('nextEncounterBtn');
+      if (gameState.hp <= 0) {
+        nextBtn.textContent = "💀 Lihat Hasil Petualangan";
+      } else if (battle.encounterIdx === stage.encounters.length - 1) {
+        nextBtn.textContent = "🏆 Selesaikan Wilayah";
+      } else {
+        nextBtn.textContent = "Lanjut ke Musuh Berikutnya ➡️";
+      }
+
+      updateBattleItemButtons();
+      updateHUD();
+      saveGame(false);
+    }
+
+    function nextEncounter() {
+      playTone('click');
+      const stage = STAGES.find(s => s.id === battle.stageId);
+
+      if (gameState.hp <= 0) {
+        finishStage(false);
+        return;
+      }
+
+      if (battle.encounterIdx < stage.encounters.length - 1) {
+        battle.encounterIdx++;
+        renderEncounter();
+      } else {
+        finishStage(true);
+      }
+    }
+
+    function finishStage(victory) {
+      const stage = STAGES.find(s => s.id === battle.stageId);
+      const totalQ = stage.encounters.length;
+      const heading = document.getElementById('resultHeading');
+      const icon = document.getElementById('resultIcon');
+      const starsEl = document.getElementById('resultStars');
+      const desc = document.getElementById('resultDesc');
+      const acc = document.getElementById('resultAccuracy');
+      const rew = document.getElementById('resultReward');
+
+      acc.textContent = `${battle.correctCount} / ${totalQ} Benar`;
+
+      if (!victory) {
+        playTone('damage');
+        icon.textContent = "💫";
+        heading.textContent = "Kamu Terjatuh di Pertarungan!";
+        heading.style.color = "var(--crimson)";
+        starsEl.textContent = "☆☆☆";
+        desc.textContent = "Jangan menyerah! Pelajari kembali Buku Saku Rumus, istirahat di perkemahan, dan coba taklukkan wilayah ini lagi.";
+        const consolationXp = battle.correctCount * 12;
+        const consolationGold = battle.correctCount * 8;
+        addRewards(consolationXp, consolationGold);
+        rew.textContent = `+${consolationXp} XP | +${consolationGold} 🪙`;
+        gameState.hp = Math.ceil(gameState.maxHp * 0.5);
+      } else {
+        playTone('victory');
+        icon.textContent = stage.id === 5 ? "👑" : "🏆";
+        heading.textContent = stage.id === 5 ? "SELAMAT! GRANDMASTER PROBABILITAS!" : `${stage.name} Ditaklukkan!`;
+        heading.style.color = "var(--gold)";
+
+        let stars = 1;
+        if (battle.correctCount === totalQ) stars = 3;
+        else if (battle.correctCount >= totalQ - 1) stars = 2;
+
+        starsEl.textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+
+        if (stars > (gameState.stars[stage.id] || 0)) {
+          gameState.stars[stage.id] = stars;
+        }
+        if (stage.id >= gameState.unlockedStage && stage.id < STAGES.length) {
+          gameState.unlockedStage = stage.id + 1;
+        }
+
+        const bonusMult = battle.correctCount === totalQ ? 1.25 : 1;
+        const xpGain = Math.round(stage.rewardXp * bonusMult);
+        const goldGain = Math.round(stage.rewardGold * bonusMult);
+        const leveledUp = addRewards(xpGain, goldGain);
+
+        desc.textContent = leveledUp
+          ? `Luar biasa! Kamu naik ke Level ${gameState.level} (+10 Max HP & HP Pulih Penuh)!`
+          : `Hebat! Kamu berhasil menguasai materi ${stage.topic}.`;
+        rew.textContent = `+${xpGain} XP | +${goldGain} 🪙`;
+      }
+
+      saveGame(false);
+      updateHUD();
+      switchScreen('screen-result');
+    }
+
+    function replayCurrentStage() {
+      startStage(battle.stageId);
+    }
+
+    function addRewards(xp, gold) {
+      gameState.xp += xp;
+      gameState.gold += gold;
+      let leveledUp = false;
+
+      while (gameState.xp >= gameState.xpToNext) {
+        gameState.xp -= gameState.xpToNext;
+        gameState.level++;
+        gameState.xpToNext = Math.round(gameState.xpToNext * 1.35);
+        gameState.maxHp += 10;
+        gameState.hp = gameState.maxHp;
+        leveledUp = true;
+      }
+      return leveledUp;
+    }
+
+    /* =========================================================================
+       8. SHOP, CODEX & MODALS
+       ========================================================================= */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      playTone('click');
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function openCodex() {
+      playTone('click');
+      openModal('codexModal');
+    }
+
+    function openShop() {
+      playTone('click');
+      refreshShopUI();
+      openModal('shopModal');
+    }
+
+    function refreshShopUI() {
+      document.getElementById('shopGold').textContent = gameState.gold;
+      document.getElementById('shopPotionQty').textContent = gameState.items.potion;
+      document.getElementById('shopHintQty').textContent = gameState.items.hint;
+      document.getElementById('shopShieldQty').textContent = gameState.items.shield;
+    }
+
+    function buyItem(type, cost) {
+      if (gameState.gold < cost) {
+        playTone('damage');
+        showToast("⚠️ Koin emas belum cukup!");
+        return;
+      }
+      playTone('hit');
+      gameState.gold -= cost;
+      gameState.items[type]++;
+      refreshShopUI();
+      updateHUD();
+      if (document.getElementById('screen-battle').classList.contains('active')) {
+        updateBattleItemButtons();
+      }
+      saveGame(false);
+      showToast("✅ Item berhasil dibeli!");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // Close modal when clicking outside
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', e => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateTitleSaveInfo();
+    });
+  </script>
+</body>
+</html>
